@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#08090f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Revtak Demo">
+  <link rel="icon" type="image/svg+xml" href="assets/revtak-icon.svg">
+  <link rel="apple-touch-icon" href="assets/revtak-icon-192.png">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="styles.css">
+  <title>Revtak Demo — Mobile Banking UI</title>
+</head>
+<body>
+  <div id="authRoot" class="auth-shell" hidden></div>
+  <div class="app" data-view="home">
+    <header class="topbar" id="topbar">
+      <button class="avatar" id="profileBtn" aria-label="Open profile">
+        <span class="top-avatar">HW</span>
+        <span class="dot" aria-hidden="true"></span>
+      </button>
+
+      <label class="global-search" for="globalSearch">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="11" cy="11" r="6.75"/>
+          <path d="m16.2 16.2 4.3 4.3"/>
+        </svg>
+        <input id="globalSearch" type="search" placeholder="Search" autocomplete="off" aria-label="Search payments">
+      </label>
+
+      <div class="topbar-actions" id="topbarActions"></div>
+    </header>
+
+    <main id="main" aria-live="polite"></main>
+
+    <nav class="tabbar" aria-label="Main navigation">
+      <button type="button" data-tab="home" class="tab active" aria-current="page">
+        <span class="tab-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" stroke-width="1.9"/>
+            <path d="M8 16V8h3.3c1.6 0 2.6.9 2.6 2.3 0 1.2-.8 2-2 2.2L14 16m-6-3.5h3.1M15.5 8h2.5m-1.25 0v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span>Home</span>
+      </button>
+
+      <button type="button" data-tab="invest" class="tab">
+        <span class="tab-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M5 19v-5m5 5v-8m5 8v-6m4 6v-9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <path d="m4.5 11.5 4.2-3.2 4.3 2 6-5.3m0 0h-3.5m3.5 0v3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span>Invest</span>
+      </button>
+
+      <button type="button" data-tab="payments" class="tab">
+        <span class="tab-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M5 9h13.5m0 0-3.5-3.5M18.5 9 15 12.5M19 15H5.5m0 0L9 11.5M5.5 15 9 18.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <i class="red-dot"></i>
+        </span>
+        <span>Payments</span>
+      </button>
+
+      <button type="button" data-tab="crypto" class="tab">
+        <span class="tab-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M9.5 4.5v15m4-15v2m0 11v2M7.5 7h6.2a2.6 2.6 0 0 1 0 5.2H7.5m0 0h6.8a2.8 2.8 0 0 1 0 5.6H7.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span>Crypto</span>
+      </button>
+
+      <button type="button" data-tab="rewards" class="tab">
+        <span class="tab-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 3.4 19.2 7.5v8.8L12 20.6l-7.2-4.3V7.5L12 3.4Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+            <path d="M12 9v6M9 12h6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span>Rewards</span>
+      </button>
+    </nav>
+
+    <div id="modalRoot"></div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+  <script src="app.js"></script>
+  <script src="auth.js"></script>
+</body>
+</html>
