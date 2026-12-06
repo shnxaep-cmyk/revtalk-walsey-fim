@@ -37,7 +37,6 @@ let transferPreview = false;
 let paymentIntent = 'send';
 let contactsPromptDismissed = false;
 let promoDismissed = false;
-let accessUsername = '';
 
 let ownActivity = [];
 try {
@@ -96,6 +95,9 @@ const icons = {
 };
 
 function ico(name) {
+  if (name === 'revtak') {
+    return '<img class="icon rt-payment-icon" src="assets/dark.png" alt="">';
+  }
   return `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${icons[name] || icons.more}</svg>`;
 }
 
@@ -171,7 +173,7 @@ function renderHome() {
 
   main.innerHTML = `
     <section class="hero">
-      <div class="demo-chip">Revtak Demo</div>
+      <div class="demo-chip">Revolut</div>
       <div class="eyebrow">Personal · All accounts</div>
       <div class="balance">£${whole}<span class="decimals">.${cents}</span></div>
       <div class="account">${ico('bank')}<span>Sort code 04-00-76 · Acc 95352532</span></div>
@@ -227,11 +229,9 @@ function renderHome() {
       <section class="promo">
         <button type="button" class="promo-close" data-action="dismiss-promo" aria-label="Dismiss promotion">${ico('close')}</button>
         <h2>Invest from £1</h2>
-        <p>Simulated portfolio preview. Demo only.</p>
       </section>
     `}
 
-    <p class="notice">SIMULATED DEMO · Sample balance & preview activity only.</p>
   `;
 }
 
@@ -250,7 +250,6 @@ function renderPayments() {
             <span class="prompt-icon">${ico('contacts')}</span>
             <div class="prompt-copy">
               <strong>Add your contacts</strong>
-              <p>Preview sending to sample contacts in Revtak Demo</p>
             </div>
             <button type="button" class="prompt-dismiss" data-action="dismiss-contacts" aria-label="Dismiss">${ico('close')}</button>
           </div>
@@ -262,8 +261,8 @@ function renderPayments() {
         ${filtered.length ? filtered.map((p) => {
           const key = p.custom ? `custom:${p.id}` : `person:${people.indexOf(p)}`;
           const verb = p.custom
-            ? (p.intent === 'request' ? 'Demo requested' : 'Demo sent')
-            : 'Demo sent';
+            ? (p.intent === 'request' ? 'requested' : 'sent')
+            : 'sent';
           const amtText = Number(p.amount) % 1 === 0
             ? `£${Number(p.amount).toLocaleString('en-GB')}`
             : `£${formatMoney(p.amount, 2)}`;
@@ -277,10 +276,9 @@ function renderPayments() {
               <span class="tx-date">${escapeHtml(p.date)}</span>
             </button>
           `;
-        }).join('') : '<p class="empty">No matching demo contacts</p>'}
+        }).join('') : '<p class="empty">No matching contacts</p>'}
       </div>
 
-      <p class="notice">SIMULATED DEMO · Sample recipients and preview history only.</p>
     </div>
   `;
 }
@@ -337,7 +335,7 @@ function renderSearchResults(container, raw) {
 function openSearch() {
   query = '';
   const options = [
-    ['revtak', 'Revtak'],
+    ['revtak', 'Revolut'],
     ['bank', 'Bank'],
     ['card', 'Card'],
     ['group', 'Group'],
@@ -381,7 +379,7 @@ function openSearch() {
           <span class="tx-avatar">${escapeHtml(getInitials(profile.name))}</span>
           <span class="info-card-copy">
             <strong>${escapeHtml(profile.username)}</strong>
-            <small>Share your Revtak handle (demo)</small>
+            <small>Share your Revolut handle</small>
           </span>
           <span class="qr-circle">${ico('qr')}</span>
         </button>
@@ -408,8 +406,6 @@ function openSearch() {
         <div class="search-results-wrap">
           <div class="list-card search-results" id="paySearchResults"></div>
         </div>
-
-        <p class="notice">SIMULATED DEMO · Sample accounts and recipients only.</p>
       </section>
     </div>
   `;
@@ -457,20 +453,19 @@ function renderConversationScreen() {
           <div class="chat-bubble">
             <span class="sent-label">
               ${ico(paymentIntent === 'request' ? 'arrowLeft' : 'arrowRight')}
-              <span>${paymentIntent === 'request' ? 'Demo requested' : 'Demo sent'}</span>
+              <span>${paymentIntent === 'request' ? 'requested' : 'sent'}</span>
             </span>
             <strong>${formattedBubbleAmount}</strong>
             <div class="chat-bubble-meta">
-              <span class="chat-bubble-note" id="previewNote">${escapeHtml(note || 'Demo transfer')}</span>
+              <span class="chat-bubble-note" id="previewNote">${escapeHtml(note || 'transfer')}</span>
               <time>${timeNow}</time>
             </div>
           </div>
-          <div class="preview-stamp">SIMULATED DEMO · NO MONEY MOVED</div>
+          <div class="preview-stamp">MONEY MOVED</div>
         ` : ''}
       </div>
 
       <footer class="conversation-footer">
-        <p class="encrypted-copy">Revtak Demo simulation. No real messages or payments are sent.</p>
         <div class="chat-actions">
           <button type="button" class="split-icon-btn" data-option="Split bill" aria-label="Split bill">${ico('branch')}</button>
           <button type="button" class="split-btn" data-action="open-request">${ico('arrowLeft')}<span>Request</span></button>
@@ -501,7 +496,7 @@ function renderPaymentScreen() {
         <div class="amount-display" aria-live="polite">
           <span>£${formatAmountDisplay(amount)}</span><span class="amount-caret" aria-hidden="true"></span>
         </div>
-        <div class="fees">No fees · Demo</div>
+        <div class="fees">No fees · </div>
       </div>
 
       <button type="button" class="balance-select" data-action="accounts">
@@ -537,8 +532,6 @@ function renderPaymentScreen() {
           </button>
         `).join('')}
       </div>
-
-      <p class="notice payment-notice">SIMULATED DEMO ${paymentIntent === 'request' ? 'REQUEST' : 'TRANSFER'} · No real money moves.</p>
     </section>
   `;
 }
@@ -549,13 +542,11 @@ function openAddMoneyModal() {
       <section class="modal" role="dialog" aria-modal="true" aria-labelledby="addMoneyTitle">
         <button type="button" class="circle-btn" data-action="dismiss-modal" aria-label="Close">${ico('close')}</button>
         <h1 class="screen-title" id="addMoneyTitle">Add money</h1>
-        <p class="muted">Update your local simulated demo balance.</p>
         <label class="form-label">
           Amount to add (£)
           <input id="addAmount" type="number" min="0.01" step="0.01" placeholder="0.00">
         </label>
-        <p class="notice">Local demo only. No real deposit is made.</p>
-        <button type="button" class="continue" data-action="confirm-add">Add to demo balance</button>
+        <button type="button" class="continue" data-action="confirm-add">Add to balance</button>
       </section>
     </div>
   `;
@@ -567,7 +558,7 @@ function openProfileModal() {
     <div class="modal-back" data-action="dismiss">
       <section class="modal" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
         <button type="button" class="circle-btn" data-action="dismiss-modal" aria-label="Close">${ico('close')}</button>
-        <h1 class="screen-title" id="profileTitle">Demo profile</h1>
+        <h1 class="screen-title" id="profileTitle">profile</h1>
         <div class="profile-preview">
           ${profileAvatarHtml('profile-avatar')}
           <label class="upload-btn">
@@ -584,12 +575,11 @@ function openProfileModal() {
           <input id="profileUsername" value="${escapeHtml(profile.username)}" maxlength="32">
         </label>
         <label class="form-label">
-          Demo balance (£)
+          balance (£)
           <input id="profileBalance" type="number" min="0" step="0.01" value="${escapeHtml(profile.balance)}">
         </label>
-        <p class="notice">Stored locally on this device for UI preview only.</p>
         <button type="button" class="continue" data-action="save-profile">Save changes</button>
-        <button type="button" class="text-btn" data-action="reset-profile">Reset demo profile</button>
+        <button type="button" class="text-btn" data-action="reset-profile">Reset profile</button>
       </section>
     </div>
   `;
@@ -603,7 +593,7 @@ function completeTransferPreview() {
     return;
   }
   if (paymentIntent === 'send' && value > Number(profile.balance || 0)) {
-    toast('Amount exceeds demo balance');
+    toast('Amount exceeds balance');
     return;
   }
 
@@ -617,7 +607,7 @@ function completeTransferPreview() {
     amount: value,
     date: timeStr,
     time: `Today, ${timeStr}`,
-    note: note || 'Demo transfer',
+    note: note || ' transfer',
     intent: paymentIntent
   };
 
@@ -639,7 +629,7 @@ function renderOtherTab() {
     invest: { title: 'Invest', heading: 'Invest from £1', body: 'Simulated portfolio space for UI preview.' },
     crypto: { title: 'Crypto', heading: 'Explore crypto', body: 'Simulated crypto watchlist for UI preview.' },
     rewards: { title: 'Rewards', heading: 'Revtak Rewards', body: 'Simulated points and perks preview.' }
-  }[tab] || { title: 'Preview', heading: 'Demo view', body: 'UI preview.' };
+  }[tab] || { title: 'Preview', heading: 'view', body: 'UI preview.' };
 
   main.innerHTML = `
     <h1 class="screen-title">${copy.title}</h1>
@@ -647,7 +637,6 @@ function renderOtherTab() {
       <h2 style="margin:0 0 8px;font-size:19px;">${copy.heading}</h2>
       <p class="muted" style="margin:0;">${copy.body}</p>
     </div>
-    <p class="notice">SIMULATED DEMO · Interface preview only.</p>
   `;
 }
 
@@ -673,8 +662,6 @@ function render() {
     else btn.removeAttribute('aria-current');
   });
 }
-window.render = render;
-
 
 function goHome() {
   selected = null;
@@ -812,7 +799,7 @@ document.addEventListener('click', (e) => {
   }
 
   if (target.dataset.option) {
-    toast(`${target.dataset.option} (demo preview)`);
+    toast(`${target.dataset.option} (preview)`);
     return;
   }
 
@@ -890,7 +877,7 @@ document.addEventListener('click', (e) => {
         localStorage.setItem('revtak-profile', JSON.stringify(profile));
         modalRoot.innerHTML = '';
         render();
-        toast('Demo balance updated');
+        toast('balance updated');
       } else {
         toast('Enter an amount greater than zero');
       }
@@ -908,7 +895,7 @@ document.addEventListener('click', (e) => {
       localStorage.setItem('revtak-profile', JSON.stringify(profile));
       modalRoot.innerHTML = '';
       render();
-      toast('Demo profile saved locally');
+      toast('profile saved locally');
       break;
     }
     case 'reset-profile':
@@ -916,14 +903,14 @@ document.addEventListener('click', (e) => {
       localStorage.removeItem('revtak-profile');
       modalRoot.innerHTML = '';
       render();
-      toast('Demo profile reset');
+      toast('profile reset');
       break;
     case 'see-all':
       tab = 'payments';
       render();
       break;
     case 'enable-contacts':
-      toast('Contacts access is disabled in demo mode');
+      toast('Contacts access is disabled in mode');
       break;
     case 'calendar-preview':
       toast('Scheduled transfer preview');
@@ -935,7 +922,7 @@ document.addEventListener('click', (e) => {
       toast('Cards preview');
       break;
     default:
-      toast(`${action} (demo preview)`);
+      toast(`${action} (preview)`);
       break;
   }
 });
@@ -958,7 +945,7 @@ document.addEventListener('input', (e) => {
   } else if (e.target.id === 'note' || e.target.id === 'chatNote') {
     note = e.target.value;
     const preview = document.querySelector('#previewNote');
-    if (preview) preview.textContent = note || 'Demo transfer';
+    if (preview) preview.textContent = note || 'transfer';
   }
 });
 
@@ -986,3 +973,10 @@ document.addEventListener('change', (e) => {
   reader.readAsDataURL(file);
 });
 
+render();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
